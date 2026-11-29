@@ -1,74 +1,29 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -euo pipefail
-
 ROOT="$HOME/Pocket-JARVIS"
-mkdir -p "$ROOT"/{models,memory,archive,skills,logs,tools,config}
-
-echo "=== Pocket-JARVIS ==="
-echo "Android local AI environment bootstrap"
-echo
-
-if ! command -v pkg >/dev/null 2>&1; then
-  echo "ERROR: This installer requires Termux."
-  exit 1
-fi
-
-echo "[1/5] Updating Termux packages..."
+command -v pkg >/dev/null || { echo "Run this in Termux."; exit 1; }
+mkdir -p "$ROOT"/{models,memory,archive,skills,logs,config}
 pkg update -y
 pkg upgrade -y
-
-echo "[2/5] Installing base packages..."
-pkg install -y git python nodejs curl wget jq nano tmux
-
-echo "[3/5] Checking local inference package..."
-if pkg install -y llama-cpp; then
-  echo "llama-cpp installed."
-else
-  echo "WARNING: llama-cpp package unavailable in current repositories."
-  echo "Inference setup will remain pending."
-fi
-
-echo "[4/5] Preparing workspace..."
-mkdir -p "$ROOT"/{models,memory,archive,skills,logs,tools,config}
-
-cat > "$ROOT/config/system.json" <<'JSON'
-{
-  "name": "Pocket-JARVIS",
-  "version": "0.1.0",
-  "mode": "local-first",
-  "model_path": "",
-  "integrations": {
-    "archive": false,
-    "graph_memory": false,
-    "research": false,
-    "skills": false
-  }
-}
-JSON
-
-cat > "$ROOT/README.txt" <<'TXT'
-Pocket-JARVIS local workspace
-
-models   - locally stored model files
-memory   - local memory data
-archive  - conversation archive
-skills   - manually reviewed skills
-logs     - diagnostic logs
-tools    - local utilities
-
-Do not put API keys, passwords or private credentials in public files.
-TXT
-
-echo "[5/5] Checking installation..."
-for tool in git python node curl jq tmux; do
-  if command -v "$tool" >/dev/null 2>&1; then
-    echo "OK: $tool"
+pkg install -y git python curl wget jq tmux llama-cpp
+python -m pip install --upgrade pip
+python -m pip install fastapi uvicorn requests yfinance pandas-datareader gymnasium numpy
+MODEL="$ROOT/models/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
+if [ ! -s "$MODEL" ]; then
+  FREE_KB=$(df -Pk "$ROOT" | awk 'NR==2 {print $4}')
+  if [ "$FREE_KB" -lt 2500000 ]; then
+    echo "Not enough free storage for model download. Need about 2.5GB free; freeing space or adding model manually required."
   else
-    echo "MISSING: $tool"
+    curl -L --fail --progress-bar -o "$MODEL" "https://huggingface.co/bartowski/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/Qwen2.5-1.5B-Instruct-Q4_K_M.gguf"
   fi
-done
-
-echo
-echo "Workspace: $ROOT"
-echo "Bootstrap complete."
-echo "Run: bash $ROOT/doctor.sh"
+fi
+cat > "$ROOT/config/system.json" <<JSON
+{"name":"Pocket-JARVIS","version":"0.3.0","model_path":"$MODEL","host":"127.0.0.1","port":8765,"api_port":8766}
+JSON
+cp "$(dirname "$0")/server.py" "$ROOT/server.py"
+cp "$(dirname "$0")/launcher.sh" "$ROOT/launcher.sh"
+cp "$(dirname "$0")/doctor.sh" "$ROOT/doctor.sh"
+cp "$(dirname "$0")/uninstall.sh" "$ROOT/uninstall.sh"
+chmod +x "$ROOT"/*.sh
+bash "$ROOT/doctor.sh"
+echo "Installed. Start: bash ~/Pocket-JARVIS/launcher.sh"

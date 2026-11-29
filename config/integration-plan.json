@@ -1,0 +1,18 @@
+{
+  "originals_retained": [
+    "NotYuSheng/Doppelganger",
+    "yanglinfang/AI_conversation_chat_history_exporter",
+    "1ch1n/mychatarchive",
+    "VectifyAI/ChatIndex",
+    "getzep/graphiti",
+    "nicobailon/pi-web-access",
+    "creativedswork/dscode",
+    "Memento-Teams/Memento-Skills",
+    "Furox-Art/axiomize-quantum-skills-2.0",
+    "Zfinix/droid (manual APK setup)"
+  ],
+  "replacements_only": {
+    "DreamerV3": "Gymnasium-based lightweight CPU environment layer",
+    "OpenBB": "yfinance + pandas-datareader"
+  }
+}
