@@ -1,0 +1,10 @@
+{
+  "default_model": "MiniCPM5-2B",
+  "automatic_download": false,
+  "automatic_fallback": false,
+  "model_ids": [
+    "MiniCPM5-2B",
+    "MiniCPM5-15B-A2.5B",
+    "WePocketModel-4B"
+  ]
+}
