@@ -1,0 +1,6 @@
+﻿models/
+memory/
+archive/
+logs/
+*.gguf
+.env
